@@ -24,7 +24,7 @@
 
 Widget, a server quote route and a webhook route.
 
-**Live demo:** soon (demo.routerhouse.xyz is not open yet)
+**Live demo:** https://demo.routerhouse.xyz/nextjs/
 
 ## Run it
 

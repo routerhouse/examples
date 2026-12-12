@@ -24,7 +24,7 @@
 
 Quote while you type, review, then the visitor signs in their own wallet. EVM and Solana.
 
-**Live demo:** soon (demo.routerhouse.xyz is not open yet)
+**Live demo:** https://demo.routerhouse.xyz/swap/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/shots/swap-dark.png">
