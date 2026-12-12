@@ -24,7 +24,7 @@
 
 The MCP server's fixed parser, no model. The visitor signs.
 
-**Live demo:** soon (demo.routerhouse.xyz is not open yet)
+**Live demo:** https://demo.routerhouse.xyz/agent/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/shots/agent-dark.png">

@@ -24,7 +24,7 @@
 
 A swap box in a plain page, served from your own site.
 
-**Live demo:** soon (demo.routerhouse.xyz is not open yet)
+**Live demo:** https://demo.routerhouse.xyz/html-widget/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/shots/html-widget-dark.png">

@@ -24,7 +24,7 @@
 
 Runs discord-bot/bot.mjs in a page.
 
-**Live demo:** soon (demo.routerhouse.xyz is not open yet)
+**Live demo:** https://demo.routerhouse.xyz/discord/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/shots/discord-dark.png">

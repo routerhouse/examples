@@ -26,7 +26,7 @@ Plans priced with real quotes. Scheduled buying is not open yet: a plan is a pre
 
 > **Preview.** Part of this example is not open yet; the page says which part.
 
-**Live demo:** soon (demo.routerhouse.xyz is not open yet)
+**Live demo:** https://demo.routerhouse.xyz/dca/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/shots/dca-dark.png">

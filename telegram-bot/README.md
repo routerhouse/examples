@@ -24,7 +24,7 @@
 
 Chain picker, quotes with routes compared, unsigned orders, a Swap in app link.
 
-**Live demo:** soon (demo.routerhouse.xyz is not open yet)
+**Live demo:** https://demo.routerhouse.xyz/telegram/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/shots/telegram-dark.png">
