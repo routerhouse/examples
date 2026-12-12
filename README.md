@@ -14,10 +14,15 @@
   <a href="https://docs.routerhouse.xyz/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/docs-dark.svg"><img alt="Docs" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/docs-light.svg" height="40"></picture></a>
   <a href="https://docs.routerhouse.xyz/api-reference/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/api-dark.svg"><img alt="API reference" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/api-light.svg" height="40"></picture></a>
   <a href="https://status.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/status-dark.svg"><img alt="Status" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/status-light.svg" height="40"></picture></a>
+  <a href="https://demo.routerhouse.xyz"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/demos-dark.svg"><img alt="Live demos" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/demos-light.svg" height="40"></picture></a>
   <a href="https://x.com/RouterHouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/x-dark.svg"><img alt="@RouterHouse" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/x-light.svg" height="40"></picture></a>
   <a href="https://t.me/Router_House"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/telegram-dark.svg"><img alt="Telegram channel" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/telegram-light.svg" height="40"></picture></a>
   <a href="https://t.me/routerhousebot"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/bot-dark.svg"><img alt="Telegram bot" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/bot-light.svg" height="40"></picture></a>
+  <a href="https://discord.gg/nN5ZBJpZVm"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/discord-dark.svg"><img alt="Discord" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/discord-light.svg" height="40"></picture></a>
+  <a href="https://medium.com/@routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/medium-dark.svg"><img alt="Medium" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/medium-light.svg" height="40"></picture></a>
+  <a href="https://www.facebook.com/routerhouseapp/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/facebook-dark.svg"><img alt="Facebook" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/facebook-light.svg" height="40"></picture></a>
   <a href="https://github.com/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/github-dark.svg"><img alt="GitHub" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/github-light.svg" height="40"></picture></a>
+  <a href="https://www.npmjs.com/org/routerhouse"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/npm-dark.svg"><img alt="npm: soon, nothing is published yet" src="https://raw.githubusercontent.com/routerhouse/examples/main/brand/buttons/npm-light.svg" height="40"></picture></a>
 </p>
 
 # RouterHouse examples
@@ -75,8 +80,33 @@ standard library. Every example quotes and builds **unsigned** orders; the user 
 Base 8453, BNB Chain 56, Robinhood Chain 4663, Kinetiq Elysium 99901, Anubis 6714 and Solana (`chainId=solana`). The
 live list: https://api.routerhouse.xyz/v1/chains
 
-## Links
+## Live today and soon
 
-[Docs](https://docs.routerhouse.xyz/) · [API reference](https://docs.routerhouse.xyz/api-reference/) · [SDKs](https://github.com/routerhouse/routerhouse-sdk) · [Status](https://status.routerhouse.xyz) · [X](https://x.com/RouterHouse) · [Telegram](https://t.me/Router_House) · [Bot](https://t.me/routerhousebot)
+Every Live row was checked against api.routerhouse.xyz on 2026-12-12. All examples run live on [demo.routerhouse.xyz](https://demo.routerhouse.xyz).
+
+| | Feature | What |
+|---|---|---|
+| **Live** | Chains | Base, BNB Chain, Robinhood Chain, Kinetiq Elysium, Solana and Anubis (`GET /v1/chains`) |
+| **Live** | Venue comparison | Every quote lists the venues it compared, ranked on `netOutAmount`: what you receive after that route's network fee |
+| **Live** | Price and token checks | A fair-price check and token safety checks on every quote, before anyone signs |
+| **Live** | Unsigned orders | Simulated first; your user signs in their own wallet. `batch=true` returns approvals and the swap as one batch |
+| **Live** | Tokenised stock orders | Robinhood Chain, BNB Chain and Base, with a reference-price guard (`/v1/stocks`) |
+| **Live** | Exact output | `amountOut` / `swapMode=ExactOut`: ask for the amount to receive (EVM chains) |
+| **Live** | Multi-recipient payouts | `recipients` on `/v1/order`: up to 50 wallets paid from one swap (EVM chains) |
+| **Live** | Order stream | `wss://api.routerhouse.xyz/v1/stream`: your own orders as they happen (API key) |
+| **Live** | Webhooks | Signed `order.filled`, `order.failed` and `order.expired` events, retries and a delivery log |
+| **Live** | Launchpad data API | `/v1/launchpad/*`: a token's trades, candles and holders, with `coverage` per chain |
+| **Live** | Solana | DEEP (DeepSwap, DEEP Curve), Raydium and Meteora; the Solana integrator fee; sell all and get the account deposit back (`closeInputAccount`) |
+| **Live** | Live demos | Working swap apps on [demo.routerhouse.xyz](https://demo.routerhouse.xyz): your own wallet signs |
+| **Live** | Telegram bot | [@routerhousebot](https://t.me/routerhousebot): quotes, chains and live status |
+| **Live** | Founding integrators | The first 25 apps: 30 days of router fees paid back as a rebate and a 20 % referral share for the first year (both booked from day one, paid when payouts open) |
+| **Soon** | Ethereum and Arbitrum | Swaps open after the RouterHouse router is switched on there |
+| **Soon** | Gasless Solana sells | Running in the RouterHouse Solana service today. An option for it on api.routerhouse.xyz comes next |
+| **Soon** | EVM integrator fee | Opens with the RouterHouse router v2 (the SDK answers `NOT_OPEN_YET` meanwhile) |
+| **Soon** | Cross-chain orders | Built, not open |
+| **Soon** | Signed limit orders and DCA | Built, not open |
+| **Soon** | x402 pay per call | Built, switched off |
+| **Soon** | RouterHouse Wallet | Not open yet |
+| **Soon** | npm packages | Nothing is published yet; use the hosted builds (`https://routerhouse.xyz/sdk/manifest.json`) or a clone |
 
 These files are generated from [`examples/`](https://github.com/routerhouse/routerhouse-sdk/tree/main/examples) in routerhouse-sdk on each release; pull requests go there. Security problems: team@gullylabs.xyz. MIT. RouterHouse by Gully Core.
