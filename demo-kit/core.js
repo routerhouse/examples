@@ -8,7 +8,12 @@
 import { RouterHouse, DEFAULT_TOKENS, SOLANA_TOKENS, isRouterHouseError } from './sdk.js';
 
 export const KIT = new URL('.', import.meta.url).href;
-export const rh = new RouterHouse({ timeoutMs: 20000, retries: 1 });
+// reads are retried on 429 / 503 / network errors (the SDK honours Retry-After): a busy moment on the keyless per-IP limit
+// is waited out, not shown as an outage (demo deploy 2026-12-13: three live-check failures were 429s, not a down API)
+// An answer that says the API is not there (network, timeout, 502+) is reported at once through onOffline, while the
+// retry still runs: the page says "not reachable" right away and clears it when an answer lands. A 429 is never reported.
+export const onOffline = new Set();
+export const rh = new RouterHouse({ timeoutMs: 20000, retries: 3, onRetry: ({ error }) => { if (toDemoError(error).offline) onOffline.forEach((f) => f()); } });
 export const NATIVE = '0x0000000000000000000000000000000000000000';
 export const SOL = 'So11111111111111111111111111111111111111112';
 export const REPO = 'https://github.com/routerhouse/routerhouse-sdk';
@@ -54,12 +59,20 @@ export async function tokenByAddress(chainId, address, signal) {
 }
 
 /** A GET the SDK has no method for (coin facts, prices). Same errors as the SDK. */
-export async function api(path, signal) {
+export async function api(path, signal, tries = 0) {
   let res;
   try { res = await fetch(rh.baseUrl + path, { headers: { accept: 'application/json' }, signal }); }
   catch (e) { if (signal?.aborted) throw e; throw Object.assign(new Error('Could not reach RouterHouse'), { name: 'RouterHouseError', code: 'NETWORK', status: 0 }); }
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error(body?.error?.message ?? `RouterHouse answered ${res.status}`), { name: 'RouterHouseError', code: body?.error?.code ?? 'INTERNAL', status: res.status });
+  if (!res.ok) {
+    // the per-IP limit without a key: wait as the API asks (Retry-After, at most 10 s) and ask again, up to 3 times, like the SDK
+    if (res.status === 429 && (tries ?? 0) < 3 && !signal?.aborted) {
+      const ra = Number(res.headers.get('retry-after')); const ms = Math.min(10000, ra > 0 ? ra * 1000 : 500 * 2 ** (tries ?? 0) * (0.75 + Math.random() * 0.5));
+      await new Promise((r) => setTimeout(r, ms));
+      return api(path, signal, (tries ?? 0) + 1);
+    }
+    throw Object.assign(new Error(body?.error?.message ?? `RouterHouse answered ${res.status}`), { name: 'RouterHouseError', code: body?.error?.code ?? 'INTERNAL', status: res.status });
+  }
   return body;
 }
 
@@ -97,7 +110,8 @@ export const loadFees = () => (feesP ??= fetch(`${KIT}fees.json`).then((r) => r.
  * The integrator fee parameters for one swap, and what to tell the visitor.
  *   Solana: 10 bps to the RouterHouse Squad. SOL is paid as lamports to the Squad wallet; another token goes to the
  *           Squad's token account of that mint. A pair with neither is quoted without the demo fee, and says so.
- *   EVM:    off until RouterHouse router v2 is live (the API answers 422 NOT_SUPPORTED_YET before that).
+ *   EVM:    off (owner decision). Integrator fees are open on Base, BNB Chain and Robinhood Chain; the demos do not
+ *           charge one there yet. Kinetiq Elysium and Anubis answer 422 NOT_SUPPORTED_YET until they open.
  */
 export function feeParams(fees, chain, tin, tout) {
   if (chain.family === 'solana') {
@@ -109,7 +123,7 @@ export function feeParams(fees, chain, tin, tout) {
     return { params: { platformFeeBps: fees.bps, ...p }, state: { kind: 'asked', bps: fees.bps, to: s.wallet } };
   }
   const e = fees.evm; const to = e?.recipients?.[String(chain.id)];
-  if (!e?.enabled || !to) return { params: {}, state: { kind: 'evm-off', text: 'No demo fee on this chain yet: integrator fees open with RouterHouse router v2.' } };
+  if (!e?.enabled || !to) return { params: {}, state: { kind: 'evm-off', text: 'No demo fee on EVM chains: integrator fees are open on Base, BNB Chain and Robinhood Chain, but these demos do not charge one there yet.' } };
   return { params: { platformFeeBps: fees.bps, feeRecipient: to }, state: { kind: 'asked', bps: fees.bps, to } };
 }
 
@@ -157,9 +171,9 @@ export async function quote({ chainId, tin, tout, amount, taker, order = false, 
       const rec = (await loadRecorded())?.quotes?.[`${chain.id}:${tin.symbol}>${tout.symbol}`];
       if (rec) { const q = (sol ? normSolana : normEvm)(rec.raw, { chain, tin, tout, fee, ms: 0, params, taker }); return { ...q, recorded: { at: rec.at }, tradable: false, reason: 'This is a recorded quote. Signing opens again when the API answers.', at: Date.parse(rec.at) }; }
     }
-    // The chain does not take an integrator fee yet: the swap is quoted without it and the page says so.
+    // The chain does not take an integrator fee yet (Kinetiq Elysium, Anubis): quoted without it and the page says so.
     if (fee.state.kind === 'asked' && e?.code === 'NOT_SUPPORTED_YET') {
-      fee = { params: {}, state: { kind: 'evm-off', text: 'No demo fee on this chain yet: integrator fees open with RouterHouse router v2.' } };
+      fee = { params: {}, state: { kind: 'evm-off', text: 'No demo fee on this chain: integrator fees are not open on it yet (they are on Base, BNB Chain and Robinhood Chain).' } };
       params = { ...base };
       try { raw = await ask(params); } catch (e2) { throw toDemoError(e2); }
     } else throw toDemoError(e);
@@ -243,7 +257,12 @@ export function liveChains(force = false) {
   return (liveP ??= rh.chains().then((list) => {
     for (const c of list) { const mine = chainOf(c.chainId); if (mine) { mine.live = c.status === 'live'; mine.routerFeeBps = c.routerFeeBps ?? null; mine.venues = c.venues ?? null; if (c.explorer) mine.explorer = c.explorer.replace(/\/$/, ''); } }
     return list;
-  }).catch(() => { liveP = null; return null; }));
+  }).catch((e) => {
+    // "not reachable" only when the API does not answer (network, timeout, 502+). An answer such as 429 (the keyless per-IP
+    // limit) means it is up: no banner, ask again on the next call.
+    liveP = null;
+    return toDemoError(e).offline ? null : [];
+  }));
 }
 
 // ---------- live price points kept in this browser ----------
